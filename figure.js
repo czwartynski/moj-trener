@@ -117,7 +117,9 @@ cv.onpointerdown=e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointer
 cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;if(pt.size===1){taz-=(e.clientX-p[0])*.5*(flip?-1:1);az=taz;tel=Math.max(-60,Math.min(78,tel+(e.clientY-p[1])*.35));el=tel}p[0]=e.clientX;p[1]=e.clientY;
  if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom=Math.max(.45,Math.min(1.4,zoom*pd/d));pd=d}dirty=1};
 cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(1.4,zoom*Math.exp(e.deltaY*.001)));dirty=1},{passive:false});
-const ro=new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();dirty=1});ro.observe(stage);
+let mini=null;const size=()=>{W=mini?mini[0]:stage.clientWidth;H=mini?mini[1]:stage.clientHeight;if(!W||!H)return;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();dirty=1},ro=new ResizeObserver(size);ro.observe(stage);
+/* mały podgląd w rogu, np. na obrazie z kamery: [szerokość, wysokość] albo null */
+api.mini=m=>{mini=m;size()};
 let raf=0;const loop=n=>{raf=requestAnimationFrame(loop);if(document.hidden||first)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(play)t+=dt;const mv=Math.abs(taz-az)+Math.abs(tel-el)>.05;if(!play&&!mv&&!dirty)return;if(dirty)dirty--;
  const q=opt.still?1:1-Math.exp(-dt*7);az+=(taz-az)*q;el+=(tel-el)*q;
  /* tempo: ruch roboczy szybszy, powrót (faza ekscentryczna) wolniejszy; x.ecc = która część cyklu trwa dłużej */

@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "code": 5,
+  "version": "1.1.2",
+  "code": 6,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Anulowanie treningu, męski głos Kuby i Adama także z syntezatora telefonu, zwykłe logowanie Google."
+  "notes": "Kamera na pełnym ekranie z podglądem ruchu w rogu, anulowanie serii i pojedynczego ćwiczenia bez zapisu."
 }

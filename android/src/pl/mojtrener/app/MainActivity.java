@@ -355,6 +355,21 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Chowa paski systemowe na czas pracy kamery. */
+        @JavascriptInterface public void fullscreen(boolean on) {
+            if (!ownPage) return;
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.view.WindowInsetsController c = getWindow().getInsetsController();
+                    if (c == null) return;
+                    c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    if (on) c.hide(WindowInsets.Type.systemBars()); else c.show(WindowInsets.Type.systemBars());
+                } else getWindow().getDecorView().setSystemUiVisibility(on
+                    ? android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION : 0);
+            });
+        }
+
         @JavascriptInterface public boolean notifyState() {
             return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
         }

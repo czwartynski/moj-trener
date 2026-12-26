@@ -94,8 +94,16 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;f
 @media(max-height:520px) and (min-width:560px) and (max-width:859px){body,body.work{grid-template-columns:minmax(0,.8fr) minmax(330px,1fr);grid-template-rows:minmax(0,1fr) auto}#stage{grid-row:1/3}#panel{padding:12px 14px 16px}}
 @media(max-height:520px){.act{position:static;padding:4px 0;margin:0}nav button{min-height:46px}#views button{padding:0 9px;font-size:14px;white-space:nowrap}#legend{font-size:13px;right:90px}.clock{font-size:72px}h1{font-size:28px}}
 .work nav{display:none}
+body.camon #stage{position:fixed;inset:0;z-index:20;background:#000}
+body.camon #stage>canvas{inset:calc(12px + env(safe-area-inset-top,0px)) auto auto 12px;width:132px;height:176px;border-radius:14px;border:2px solid #fff;background:radial-gradient(circle at 50% 35%,var(--s1),var(--s2) 75%);z-index:2}
+body.camon #coach{top:calc(12px + env(safe-area-inset-top,0px));max-width:calc(100% - 170px);z-index:3}body.camon #legend,body.camon #views{display:none}
+#cam.all video,#cam.all canvas{object-fit:contain}
+#hud{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:34px 16px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000,#000c 34%);color:#fff;display:grid;gap:10px;justify-items:center;text-align:center}#hud[hidden]{display:none}#hud p{margin:0}#hud .row{width:100%;max-width:560px}#hud .row button{min-height:56px}#hud button:not(.go){background:#17181be6;color:#fff;border-color:#fff6}
+#hud .cn{display:flex;align-items:center;gap:22px}#hud .cn button{width:52px;height:52px;border-radius:50%;font-size:26px;padding:0}#hud .cn .num{font-size:92px;line-height:1;min-width:110px}
+body.camon #camtip{bottom:calc(270px + env(safe-area-inset-bottom,0px));z-index:2}
+@media(max-height:520px){body.camon #stage>canvas{width:99px;height:132px}body.camon #camtip{bottom:auto;top:14px;left:130px;right:40%}#hud .cn .num{font-size:60px}#hud{left:auto;top:0;width:min(290px,38%);gap:10px;padding:86px 14px 14px 26px;align-content:end;background:linear-gradient(90deg,#0000,#000c 24%)}#hud .row{flex-wrap:wrap}#hud .row button{min-height:48px}#hud .cn{gap:12px}#hud .cn .num{min-width:70px}}
 </style></head><body>
-<section id="stage" aria-label="Animacja ćwiczenia"><div id="cam" hidden><video playsinline muted></video><canvas></canvas></div><div id="legend">Wczytuję postać…</div><button id="coach" aria-label="Lektor"><span id="say" aria-live="polite"></span><img alt="" width="64" height="64"></button><div id="camtip"></div><div id="views"></div></section>
+<section id="stage" aria-label="Animacja ćwiczenia"><div id="cam" hidden><video playsinline muted></video><canvas></canvas></div><div id="legend">Wczytuję postać…</div><button id="coach" aria-label="Lektor"><span id="say" aria-live="polite"></span><img alt="" width="64" height="64"></button><div id="camtip"></div><div id="hud" hidden></div><div id="views"></div></section>
 <main id="panel"></main><nav id="nav"></nav><div id="upd" hidden></div>
 <script src="dziennik.js"></script><script src="data.js"></script><script src="oddech.js"></script><script src="lektorzy.js"></script><script src="app.js"></script>
 </body></html>
