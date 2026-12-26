@@ -90,9 +90,9 @@ final class Lektor {
         for (Voice v : vs) if (v.getName().toLowerCase(Locale.ROOT).matches(meski ? MESKIE : ZENSKIE)) plec.add(v);
         if (!plec.isEmpty()) tts.setVoice(plec.get(Math.floorMod(voice / 2, plec.size())));
         else if (!vs.isEmpty()) tts.setVoice(vs.get(0));
-        if (meski && plec.isEmpty()) pitch *= .6f;
+        float ton = meski && plec.isEmpty() ? pitch * .6f : pitch;
         tts.setSpeechRate(clamp(rate));
-        tts.setPitch(clamp(pitch));
+        tts.setPitch(clamp(ton));
         String t = text.length() > 3900 ? text.substring(0, 3900) : text;
         if (tts.speak(t, TextToSpeech.QUEUE_FLUSH, new Bundle(), id) != TextToSpeech.SUCCESS) ended(id);
     }
