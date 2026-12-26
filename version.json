@@ -1,6 +1,6 @@
 {
-  "version": "1.1.2",
-  "code": 6,
+  "version": "1.2.0",
+  "code": 7,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Kamera na pełnym ekranie z podglądem ruchu w rogu, anulowanie serii i pojedynczego ćwiczenia bez zapisu."
+  "notes": "Nowy ekran startowy: trening na dziś, kroki, tydzień i kafelki z rodzajami treningów."
 }

@@ -120,7 +120,7 @@ cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};cv.addEventLi
 let mini=null;const size=()=>{W=mini?mini[0]:stage.clientWidth;H=mini?mini[1]:stage.clientHeight;if(!W||!H)return;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();dirty=1},ro=new ResizeObserver(size);ro.observe(stage);
 /* mały podgląd w rogu, np. na obrazie z kamery: [szerokość, wysokość] albo null */
 api.mini=m=>{mini=m;size()};
-let raf=0;const loop=n=>{raf=requestAnimationFrame(loop);if(document.hidden||first)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(play)t+=dt;const mv=Math.abs(taz-az)+Math.abs(tel-el)>.05;if(!play&&!mv&&!dirty)return;if(dirty)dirty--;
+let raf=0;const loop=n=>{raf=requestAnimationFrame(loop);if(document.hidden||first||!stage.offsetWidth)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(play)t+=dt;const mv=Math.abs(taz-az)+Math.abs(tel-el)>.05;if(!play&&!mv&&!dirty)return;if(dirty)dirty--;
  const q=opt.still?1:1-Math.exp(-dt*7);az+=(taz-az)*q;el+=(tel-el)*q;
  /* tempo: ruch roboczy szybszy, powrót (faza ekscentryczna) wolniejszy; x.ecc = która część cyklu trwa dłużej */
  const u=play||t?t/x.T:.5,f=u%1,s=x.split||.5,w=f<s?f/s*.5:.5+(f-s)/(1-s)*.5,k=(1-Math.cos(w*2*Math.PI))/2;
