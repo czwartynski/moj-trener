@@ -117,8 +117,14 @@ body.flat{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) a
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.tile{position:relative;height:150px;border:0;border-radius:18px;overflow:hidden;background:#1b1d22;color:#fff;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;line-height:1.2}.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform:translateY(-22px) scale(1.12)}.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 55%,#0d0e11e6 86%)}.tile b,.tile small{position:relative;z-index:1}.tile b{font-size:18px}.tile small{color:#d5d9de;font-weight:500;font-size:14px}
 .tile img.tl{object-position:50% 0;transform:none}
 @media(prefers-reduced-motion:no-preference){.tile,.card{transition:transform .15s}.tile:active,.card:active{transform:scale(.97)}}
+.hm header .f{flex:1}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px}.hd button{border:0;background:none;color:var(--mut);padding:0 4px}
+.hs{display:flex;gap:12px;overflow-x:auto;margin-inline:calc(-1*max(16px,3vw));padding:0 max(16px,3vw) 4px;scroll-padding:max(16px,3vw);scroll-snap-type:x proximity;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.hs .tile{flex:none;width:158px;scroll-snap-align:start}.hs .tile.sk{width:132px}.tile.sk img{object-position:50% 40%;transform:none}
+.ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--hot)}
+.lk{border:0;background:none;color:var(--mut);padding:0 4px;margin:-8px 0 4px}.hs .tile.wd{width:210px}.dn{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dn button{padding:0}
+@media(min-width:1000px){.duo{grid-template-columns:repeat(4,1fr)}}
 </style></head><body>
 <section id="stage" aria-label="Animacja ćwiczenia"><div id="cam" hidden><video playsinline muted></video><canvas></canvas></div><div id="legend">Wczytuję postać…</div><button id="coach" aria-label="Lektor"><span id="say" aria-live="polite"></span><img alt="" width="64" height="64"></button><div id="camtip"></div><div id="hud" hidden></div><div id="views"></div></section>
 <main id="panel"></main><nav id="nav"></nav><div id="upd" hidden></div>
-<script src="dziennik.js"></script><script src="data.js"></script><script src="oddech.js"></script><script src="lektorzy.js"></script><script src="app.js"></script>
+<script src="dziennik.js"></script><script src="data.js"></script><script src="programy.js"></script><script src="oddech.js"></script><script src="lektorzy.js"></script><script src="app.js"></script>
 </body></html>

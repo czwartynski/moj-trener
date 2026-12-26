@@ -75,7 +75,7 @@ if ($q['a'] === 'login') {
         return [true, $k];
     });
     flock($z, LOCK_UN);
-    koniec(200, ['t' => "$id.$los", 'kto' => (string)($t['email'] ?? '')]);
+    koniec(200, ['t' => "$id.$los", 'kto' => (string)($t['email'] ?? ''), 'imie' => (string)($t['given_name'] ?? '')]);
 }
 
 if (!preg_match('/^([0-9a-f]{64})\.([0-9a-f]{64})$/', (string)($q['t'] ?? ''), $m)) koniec(401, ['blad' => 'sesja']);
