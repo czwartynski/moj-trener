@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.event.repository.has_pages # bez włączonego Pages zadanie jest pomijane
     runs-on: ubuntu-latest
     environment:
       name: github-pages

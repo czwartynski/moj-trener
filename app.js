@@ -1,5 +1,5 @@
 {
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),VERSION='1.0.1';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),VERSION='1.0.2';
 const it=(e,sets,v,rest)=>({e,sets,v,r:EX[e].r||[v,v],rest}),PRE=window.PLANS||[];
 /* ---------- zapis ---------- */
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('trn-'+k));localStorage.setItem('trn-'+k,JSON.stringify(v));memErr=0}catch(e){if(v!==undefined)memErr=1;return null}};let memErr=0;
@@ -164,7 +164,7 @@ const chart=(id,D,goal,u)=>{const mx=Math.max(goal*1.1,...D.map(d=>d.v),1),f=v=>
 const series=(D,u)=>{const a=D[0].v,z=D[D.length-1].v,df=Math.round((z-a)*10)/10;return`<p><b class="num" style="font-size:32px">${num(z)} ${u}</b>${D.length>1?` <span class="mut">${df>0?'+':df<0?'−':''}${num(Math.abs(df))} ${u} od ${D[0].l}</span>`:''}</p>${D.length>1?`<p class="mut">${D.map(d=>d.l+': '+num(d.v)).join(' · ')}</p>`:''}`};
 let shown='',key0='';
 function draw(){const y=P.scrollTop;document.body.classList.toggle('work',view==='work');if(!['work','home'].includes(view)&&!cur)show(PRE[0].items[0].e);P.innerHTML=(memErr?'<p class="note" role="alert" style="margin-bottom:14px">Pamięć przeglądarki jest pełna lub zablokowana, nowe wpisy mogą zniknąć. Skopiuj dane w Ustawieniach.</p>':'')+V_[view]();P.querySelectorAll('.flt [aria-pressed=true]').forEach(b=>{const f=b.parentElement;f.scrollLeft=b.getBoundingClientRect().left-f.getBoundingClientRect().left-(f.clientWidth-b.offsetWidth)/2});
- const nv=[['home','Trening'],['lib','Ćwiczenia'],['prog','Postępy'],['set','Ustawienia']];$('#nav').innerHTML=nv.map(([k,n])=>`<button data-a="nav" data-k="${k}" ${k===view||k==='home'&&['plan','edit','sum','swap'].includes(view)?'aria-current="page"':''}>${n}</button>`).join('');
+ const nv=[['home','Trening'],['lib','Ćwiczenia'],['prog','Postępy'],['set','Ustawienia']];$('#nav').innerHTML=nv.map(([k,n])=>`<button data-a="nav" data-k="${k}" ${k===view||k==='home'&&['plan','edit','sum','swap'].includes(view)?'aria-current="page"':''}>${n}</button>`).join('')+`<small>Mój Trener, wersja ${esc(ver())}</small>`;
  const key=view+(act&&view==='work'?act.i+(act.tm?.k||''):'');P.scrollTop=key===key0?y:0;key0=key;shown=view;btns();tick()}
 /* ---------- minutniki ---------- */
 let lastS=null,lock=null;const leftMs=()=>act.tm.left??Math.max(0,act.tm.end-Date.now());

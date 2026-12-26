@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "code": 2,
+  "version": "1.0.2",
+  "code": 3,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Aktualizacje prosto z repozytorium, czarny motyw podstawowy."
+  "notes": "Numer wersji na dole aplikacji, paczka na własny serwer."
 }

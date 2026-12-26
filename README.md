@@ -14,6 +14,9 @@ Aplikacja treningowa po polsku: postać 3D pokazuje ćwiczenia w ruchu, pracują
 ## Wydanie nowej wersji
 `tools/release.sh patch --notes "Co nowego"`, potem commit i push do `main`. Skrypt kopiuje podpisany `moj-trener.apk` do głównego katalogu, telefony sprawdzają `version.json` z `main`, a wersja na komputer publikuje się sama na GitHub Pages. Klucz podpisu nie jest w repozytorium, bez niego nie da się wydać aktualizacji.
 
+## Własny serwer
+Wypakuj `dist/moj-trener-www.zip` do katalogu strony (może być podkatalog). Wymagania: HTTPS (bez niego nie działa instalacja ani kamera), `.mjs` jako `text/javascript`, `.wasm` jako `application/wasm`, a `index.html`, `sw.js` i `version.json` bez długiej pamięci podręcznej. Dla Apache robi to dołączony `.htaccess`, w nginx ustaw to samo ręcznie. Dane użytkownika są zapisane w przeglądarce pod danym adresem, więc przy zmianie adresu przenieś je przez Ustawienia → Kopia danych.
+
 Format danych ćwiczeń: [FORMAT.md](FORMAT.md). Agenci do pracy nad projektem: `.claude/agents/`.
 
 ## Zasoby

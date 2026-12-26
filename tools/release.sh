@@ -112,6 +112,17 @@ size = sum(os.path.getsize(os.path.join(pwa, f)) for f in files)
 print(f"PWA {ver['version']} (code {ver['code']}, {rev}): {len(files)} plików, {size/1e6:.1f} MB -> dist/pwa")
 if not any(f.startswith('vision/') for f in files): print('Uwaga: brak vision/, wydanie bez kamery.')
 PY
+# 3b. paczka na własny serwer (zawartość ZIP-a wgrywa się do katalogu strony)
+python3 - "$ROOT" <<'PY'
+import sys, os, zipfile
+r = sys.argv[1]; p = os.path.join(r, 'dist/pwa')
+with zipfile.ZipFile(os.path.join(r, 'dist/moj-trener-www.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
+    for d, _, fs in os.walk(p):
+        for f in fs:
+            if f != '.nojekyll': z.write(os.path.join(d, f), os.path.relpath(os.path.join(d, f), p))
+    z.write(os.path.join(r, 'tools/htaccess.txt'), '.htaccess')
+PY
+
 [ "$APK" = 1 ] || exit 0
 
 # 4. APK

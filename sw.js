@@ -1,20 +1,20 @@
 // Service worker PWA "Mój Trener". Bloki między znacznikami uzupełnia tools/release.sh.
 /*RELEASE-START*/
-const VERSION = "1.0.1", REV = 'cab9d99b';
+const VERSION = "1.0.2", REV = '30dc9f49';
 const PRECACHE = {
- "app.js": "8b076ec66f",
+ "app.js": "fc7eae9ba2",
  "brow.png": "8497ec8d72",
  "data.js": "6ce9216877",
  "eye.jpg": "921f72b1c2",
  "figure.js": "636d1fce03",
  "hair.png": "1ba5552ae0",
- "index.html": "62d75a92f7",
+ "index.html": "401231c5cc",
  "manifest.webmanifest": "0f7524fcab",
  "model.js": "cf01fe2dbf",
  "shoe.jpg": "f5eeafeb20",
  "skin.jpg": "fb29f46fcc",
  "three.min.js": "9274bbcec8",
- "version.json": "fbc11185f7",
+ "version.json": "4c8c97684e",
  "vision.js": "eb77026ec7",
  "fonts/b1.woff2": "122b24bc2a",
  "fonts/b10.woff2": "3787a5a419",
