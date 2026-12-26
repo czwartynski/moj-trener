@@ -1,5 +1,5 @@
 {
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),VERSION='1.0.0';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),VERSION='1.0.1';
 const it=(e,sets,v,rest)=>({e,sets,v,r:EX[e].r||[v,v],rest}),PRE=window.PLANS||[];
 /* ---------- zapis ---------- */
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('trn-'+k));localStorage.setItem('trn-'+k,JSON.stringify(v));memErr=0}catch(e){if(v!==undefined)memErr=1;return null}};let memErr=0;
@@ -243,7 +243,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwa=e;if(view==='s
 const bar=()=>{const u=$('#upd');u.hidden=!upd;if(upd)u.innerHTML=`<span id="ut">${upd.t}</span><button data-a="update">${inApp?'Pobierz i zainstaluj':'Uruchom ponownie'}</button>`};
 const applyUpd=()=>{if(!upd)return;if(inApp){$('#ut').textContent='Pobieram…';try{AndroidApp.installUpdate(upd.apk)}catch(e){}}else if(upd.sw)upd.sw.postMessage({type:'skipWaiting'});else location.reload()};
 window.onUpdateProgress=p=>{const u=$('#ut');if(u)u.textContent=p<0?'Nie udało się pobrać aktualizacji. Spróbuj ponownie później.':p<100?`Pobieram ${p}%`:'Pobrane. Potwierdź instalację.'};
-let reg=null;async function check(man){try{if(inApp){const r=await fetch('https://czwartynski.github.io/moj-trener/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();if(v.code>AndroidApp.code()){upd={t:`Jest nowa wersja ${esc(v.version)}.`,apk:v.apk};bar()}else if(man)tipT='Masz najnowszą wersję.'}
+let reg=null;async function check(man){try{if(inApp){const r=await fetch('https://raw.githubusercontent.com/czwartynski/moj-trener/main/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();if(v.code>AndroidApp.code()){upd={t:`Jest nowa wersja ${esc(v.version)}.`,apk:v.apk};bar()}else if(man)tipT='Masz najnowszą wersję.'}
  else if(reg){await reg.update();if(man)tipT=reg.waiting||reg.installing?'Pobieram nową wersję.':'Masz najnowszą wersję.'}else if(man)tipT='Ta wersja aktualizuje się sama przy otwarciu.'}catch(e){if(man)tipT='Nie udało się sprawdzić. Sprawdź połączenie z internetem.'}if(man&&view==='set')draw()}
 if(web&&'serviceWorker'in navigator)addEventListener('load',async()=>{try{const had=!!navigator.serviceWorker.controller;reg=await navigator.serviceWorker.register('sw.js');const w=s=>{if(s&&navigator.serviceWorker.controller){upd={t:'Nowa wersja jest gotowa.',sw:s};if(!act&&!ed)applyUpd();else bar()}};w(reg.waiting);reg.addEventListener('updatefound',()=>{const s=reg.installing;s?.addEventListener('statechange',()=>s.state==='installed'&&w(s))});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload()})}catch(e){}});
 if(inApp)setTimeout(check,3000);setInterval(()=>check(),6*3600e3);

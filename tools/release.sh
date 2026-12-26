@@ -138,3 +138,4 @@ quiet "$BT/apksigner" sign --v4-signing-enabled false --ks "$KEY_DIR/moj-trener.
 quiet "$BT/apksigner" verify "$DIST/moj-trener.apk"
 rm -rf "$B"
 echo "APK $VNAME (code $VCODE): $(du -h "$DIST/moj-trener.apk" | cut -f1) -> dist/moj-trener.apk"
+cp "$DIST/moj-trener.apk" "$ROOT/moj-trener.apk"

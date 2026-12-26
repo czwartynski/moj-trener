@@ -8,11 +8,11 @@ Aplikacja treningowa po polsku: postać 3D pokazuje ćwiczenia w ruchu, pracują
 - kroki, waga, obwód, zdjęcia, historia
 
 ## Instalacja
-- **Android:** pobierz `moj-trener.apk` z [najnowszego wydania](https://github.com/czwartynski/moj-trener/releases/latest). Aplikacja sama sprawdza i pobiera nowe wersje, instalację potwierdza użytkownik.
+- **Android:** pobierz `moj-trener.apk` [stąd](https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk). Aplikacja sama sprawdza i pobiera nowe wersje, instalację potwierdza użytkownik.
 - **Windows, macOS, iPhone:** otwórz https://czwartynski.github.io/moj-trener/ i wybierz „Zainstaluj” lub „Dodaj do ekranu początkowego”.
 
 ## Wydanie nowej wersji
-`tools/release.sh patch --notes "Co nowego"`, potem GitHub Release z plikiem `dist/moj-trener.apk`, a na końcu push do `main` (Pages publikuje się samo). Kolejność jest ważna: telefony sprawdzają `version.json` ze strony. Klucz podpisu nie jest w repozytorium, bez niego nie da się wydać aktualizacji.
+`tools/release.sh patch --notes "Co nowego"`, potem commit i push do `main`. Skrypt kopiuje podpisany `moj-trener.apk` do głównego katalogu, telefony sprawdzają `version.json` z `main`, a wersja na komputer publikuje się sama na GitHub Pages. Klucz podpisu nie jest w repozytorium, bez niego nie da się wydać aktualizacji.
 
 Format danych ćwiczeń: [FORMAT.md](FORMAT.md). Agenci do pracy nad projektem: `.claude/agents/`.
 

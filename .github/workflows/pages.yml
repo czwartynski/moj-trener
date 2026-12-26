@@ -1,4 +1,4 @@
-# Publikuje PWA na GitHub Pages. APK budujemy lokalnie (tools/release.sh) i dodajemy do GitHub Release.
+# Publikuje PWA na GitHub Pages. APK budujemy lokalnie (tools/release.sh) i trzymamy w repozytorium jako moj-trener.apk.
 name: PWA na GitHub Pages
 on:
   push:
