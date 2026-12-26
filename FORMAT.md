@@ -26,3 +26,11 @@ Poza (cm; +Y góra, +Z przód, +X LEWA strona postaci; podłoga y=0; postać sto
 Długości: udo 43, podudzie 42, ramię 29, przedramię 26 (nadgarstek na podłodze: y≈5), bark ok. 44.5 cm nad biodrem i 18-20 cm w bok, biodro 10.6 w bok, promień kolana ok. 5, leżące ciało: h y≈11.
 
 PLANS = [{id,name,cat,lvl:1..3,desc (1 zdanie),items:[{e,sets,v,r:[min,max],rest}]}]
+
+## Umiejętności (window.SKILLS)
+
+`{id,n,desc,unit:'s'|'r'|'cm',less:1,start,goal,ask,main,warn,steps:[{n,need,items:[I(...)]}]}`. Wynik mierzony jest jedną liczbą przez całą ścieżkę; `less:1` oznacza, że mniej znaczy lepiej (cm w szpagacie). `need` kończy etap, ostatnie = `goal`. Etapy stają się planami `sk-<id>-<n>`.
+
+## Oddech (oddech.js)
+
+`{id,n,lvl,desc,hold,ph:[[tekst,sekundy,koło 0-1]],min:[minuty]}` albo relaksacja `{steps:[[tekst,sekundy]]}`. Nowe teksty wymagają dogrania głosów (agent `lektor`) i miniatur dla nowych ćwiczeń.

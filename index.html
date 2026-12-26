@@ -62,7 +62,11 @@ ol.steps{margin:0;padding-left:1.3em}ol.steps li{margin:5px 0;max-width:62ch}
 input.t,select{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
 .flt{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}.flt button{flex:none}.flt [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}
-.week i{display:block;height:44px;border-radius:8px;background:var(--soft);font:700 20px/44px "Barlow Condensed",sans-serif;margin-top:4px}.week .y{background:var(--hot);color:#240700}
+.week i{display:block;height:44px;border-radius:8px;background:var(--soft);font:700 20px/44px "Barlow Condensed",sans-serif;margin-top:4px}.week .y{background:var(--hot);color:#240700}.week .z{background:light-dark(#ffd9cc,#6b3324)}.week .p{box-shadow:inset 0 0 0 2px var(--hot)}.week .m{border:2px dashed var(--mut);line-height:40px}
+.bad{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.bad div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px;color:var(--mut);font-size:14px}.bad .on{border:2px solid var(--hot);color:var(--ink)}.bad b{font-size:16px;color:var(--ink)}
+.rate input{width:100%;height:48px;appearance:none;background:none;margin:0}.rate input::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,#c8452f,#e0a526,#2f9e6e)}.rate input::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,#c8452f,#e0a526,#2f9e6e)}.rate input::-webkit-slider-thumb{appearance:none;width:34px;height:34px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid #222}.rate input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #222}
+.orb{position:relative;height:min(215px,27vh);display:grid;place-items:center}.orb i{position:absolute;height:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2a8f86,#1f6871)}.orb div{position:relative;display:grid;justify-items:center;text-align:center;color:#fff;max-width:200px;text-shadow:0 1px 6px #0009}.orb b{font-size:21px}.orb .num{font-size:52px}
+.sw select{max-width:58%;min-height:44px}
 .big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.big .num{font-size:40px}
 .ed{padding:12px 0;display:grid;gap:10px}.ed .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
 .ed .stp{grid-template-columns:40px minmax(0,1fr) 40px}
@@ -93,5 +97,5 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;f
 </style></head><body>
 <section id="stage" aria-label="Animacja ćwiczenia"><div id="cam" hidden><video playsinline muted></video><canvas></canvas></div><div id="legend">Wczytuję postać…</div><button id="coach" aria-label="Lektor"><span id="say" aria-live="polite"></span><img alt="" width="64" height="64"></button><div id="camtip"></div><div id="views"></div></section>
 <main id="panel"></main><nav id="nav"></nav><div id="upd" hidden></div>
-<script src="data.js"></script><script src="app.js"></script>
+<script src="dziennik.js"></script><script src="data.js"></script><script src="oddech.js"></script><script src="lektorzy.js"></script><script src="app.js"></script>
 </body></html>

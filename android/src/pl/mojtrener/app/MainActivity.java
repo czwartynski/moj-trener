@@ -39,12 +39,16 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final String HOST = "moj-trener.local", HOME = "https://" + HOST + "/";
-    private static final int REQ_CAMERA = 1, REQ_FILE = 2;
+    private static final int REQ_CAMERA = 1, REQ_FILE = 2, REQ_POWIADOM = 3, REQ_KROKI = 4, REQ_MIKROFON = 6;
+    static final int REQ_KONTO = 5;
     static MainActivity current;
 
     boolean resumed;
     Updater updater;
     private Lektor lektor;
+    private Google google;
+    private Sluch sluch;
+    private boolean nasluch; // strona chce komend głosowych
     private WebView web;
     private PermissionRequest cameraRequest;
     private ValueCallback<Uri[]> fileCallback;
@@ -55,7 +59,11 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         current = this;
         updater = new Updater(this);
+        zapisujAwarie();
         lektor = new Lektor(this);
+        google = new Google(this);
+        sluch = new Sluch(this);
+        Przypomnienia.pilnujWersji(this);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
         FrameLayout root = new FrameLayout(this);
@@ -104,6 +112,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onResume() {
+        if (nasluch && checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED) sluch.start();
         super.onResume();
         resumed = true;
         web.onResume();
@@ -111,12 +120,14 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        sluch.stop();
         resumed = false;
         web.onPause();
         super.onPause();
     }
 
     @Override protected void onDestroy() {
+        sluch.stop();
         if (current == this) current = null;
         ownPage = false;
         finishFile(null);
@@ -136,6 +147,10 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
+        boolean ok = g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED;
+        if (code == REQ_POWIADOM) js("window.onNotifyPerm&&window.onNotifyPerm(" + ok + ")");
+        if (code == REQ_MIKROFON) { if (ok) sluch.start(); else js("window.onVoiceErr&&window.onVoiceErr('Brak zgody na mikrofon.')"); }
+        if (code == REQ_KROKI) js("window.onStepsPerm&&window.onStepsPerm(" + ok + ")");
         if (code != REQ_CAMERA || cameraRequest == null) return;
         PermissionRequest r = cameraRequest;
         cameraRequest = null;
@@ -144,6 +159,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent d) {
         super.onActivityResult(code, result, d);
+        if (code == REQ_KONTO) google.wybrano(result == RESULT_OK, d);
         if (code != REQ_FILE) return;
         List<Uri> out = new ArrayList<>();
         if (result == RESULT_OK && d != null) {
@@ -289,6 +305,17 @@ public class MainActivity extends Activity {
 
     // ---- most window.AndroidApp (wołany z wątku JavaBridge) ----
 
+    /** Ostatnia awaria trafia do logów, które można wysłać z Ustawień. */
+    private void zapisujAwarie() {
+        Thread.UncaughtExceptionHandler h = Thread.getDefaultUncaughtExceptionHandler();
+        android.content.SharedPreferences p = getSharedPreferences("awaria", MODE_PRIVATE);
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            String s = new java.util.Date() + "\n" + android.util.Log.getStackTraceString(e);
+            p.edit().putString("t", s.substring(0, Math.min(4000, s.length()))).commit();
+            if (h != null) h.uncaughtException(t, e);
+        });
+    }
+
     private final class Bridge {
         @JavascriptInterface public String version() { return ownPage ? info().versionName : ""; }
         @JavascriptInterface public int code() { return ownPage ? versionCode() : 0; }
@@ -307,6 +334,60 @@ public class MainActivity extends Activity {
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         }
+
+        /** true, gdy powiadomienia są dozwolone; inaczej pyta i odpowiada przez onNotifyPerm. */
+        @JavascriptInterface public boolean askNotify() {
+            if (!ownPage) return false;
+            if (getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()) return true;
+            if (Build.VERSION.SDK_INT >= 33)
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_POWIADOM));
+            else js("window.onNotifyPerm&&window.onNotifyPerm(false)");
+            return false;
+        }
+
+        @JavascriptInterface public void listen(boolean on) {
+            if (!ownPage) return;
+            runOnUiThread(() -> {
+                nasluch = on;
+                if (!on) sluch.stop();
+                else if (checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED) sluch.start();
+                else requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, REQ_MIKROFON);
+            });
+        }
+
+        @JavascriptInterface public boolean notifyState() {
+            return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+        }
+
+        @JavascriptInterface public String lastCrash() {
+            return ownPage ? getSharedPreferences("awaria", MODE_PRIVATE).getString("t", "") : "";
+        }
+
+        @JavascriptInterface public void shareText(String t) {
+            if (ownPage) runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                .setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "Mój Trener: logi").putExtra(Intent.EXTRA_TEXT, t), "Wyślij logi")));
+        }
+
+        @JavascriptInterface public void setReminders(String json) {
+            if (ownPage) Przypomnienia.ustaw(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface public String stepsState() { return ownPage ? Kroki.stan(MainActivity.this) : "brak"; }
+
+        @JavascriptInterface public void askSteps() {
+            if (ownPage && Build.VERSION.SDK_INT >= 34)
+                runOnUiThread(() -> requestPermissions(new String[]{Kroki.ZGODA}, REQ_KROKI));
+        }
+
+        @JavascriptInterface public void readSteps(int days) {
+            if (ownPage && Build.VERSION.SDK_INT >= 34) runOnUiThread(() -> Kroki.czytaj(MainActivity.this, days));
+        }
+
+        @JavascriptInterface public void googleToken(boolean ask, String stale) {
+            if (ownPage) runOnUiThread(() -> google.token(ask, stale));
+        }
+
+        @JavascriptInterface public void googleForget() { if (ownPage) google.zapomnij(); }
 
         @JavascriptInterface public void installUpdate(String url) {
             if (ownPage) runOnUiThread(() -> updater.start(url));

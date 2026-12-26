@@ -1,6 +1,6 @@
 /* Postać 3D: model CC0 (MakeHuman), kinematyka odwrotna, podświetlanie mięśni. Jednostka: centymetr. */
 window.Figure=(stage,EX,opt)=>{
-const T=THREE,lin=h=>new T.Color(h).convertSRGBToLinear(),D=Math.PI/180,M=MODEL,sin=a=>Math.sin(a*D),cos=a=>Math.cos(a*D),v=(x,y,z)=>new T.Vector3(x,y,z),va=a=>v(a[0],a[1],a[2]);
+const T=THREE,lin=h=>new T.Color(h).convertSRGBToLinear(),D=Math.PI/180,M=opt.model||MODEL,dir=opt.dir||'',sin=a=>Math.sin(a*D),cos=a=>Math.cos(a*D),v=(x,y,z)=>new T.Vector3(x,y,z),va=a=>v(a[0],a[1],a[2]);
 const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;
 stage.prepend(R.domElement);
@@ -13,7 +13,8 @@ const sun=new T.DirectionalLight(0xfff0df,1.75);sun.position.set(120,270,160);su
 Object.assign(sun.shadow.camera,{left:-150,right:150,top:200,bottom:-150,near:20,far:700});S.add(sun);
 const rim=new T.DirectionalLight(0xbfe6ff,1.1);rim.position.set(-170,130,-170);S.add(rim);
 /* siatki */
-const bin=Uint8Array.from(atob(M.bin),c=>c.charCodeAt(0)).buffer;M.bin=null;
+/* zdekodowane dane zostają w modelu, żeby można było wrócić do tej postaci */
+const bin=M.buf||(M.buf=Uint8Array.from(atob(M.bin),c=>c.charCodeAt(0)).buffer);M.bin=null;
 const bones=M.bones.map(()=>{const b=new T.Bone;b.matrixAutoUpdate=false;return b}),ix=Object.fromEntries(M.bones.map((n,i)=>[n,i]));
 const skel=new T.Skeleton(bones,M.rest.map(a=>new T.Matrix4().fromArray(a)));
 const TL=new T.TextureLoader,tex=(f,s=1)=>{const t=TL.load(f,()=>dirty=2);if(s)t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
@@ -21,13 +22,16 @@ const uM={value:M.mus.map(()=>new T.Vector4(0,0,0,0))},uP={value:0};
 const mus=(m)=>{m.onBeforeCompile=s=>{s.uniforms.uM=uM;s.uniforms.uP=uP;
  s.vertexShader='attribute vec3 mu;uniform vec4 uM[18];varying vec4 vM;varying float vA;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=mu.z;int mi=int(mu.x+.5);vM=mi<18?uM[mi]*mu.y:vec4(0.);');
  s.fragmentShader='uniform float uP;varying vec4 vM;varying float vA;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat mw=clamp(vM.a,0.,1.);vec3 mc=vM.rgb/max(vM.a,.001);diffuseColor.rgb*=mix(vec3(.62,.36,.3),vec3(1.),vA);diffuseColor.rgb=mix(diffuseColor.rgb,mc*(.55+.6*dot(diffuseColor.rgb,vec3(.33)))*mix(.45,1.,vA),mw*.86);')
+ /* w pachwinie i pod pachą normalne ze skórowania potrafią odwrócić się od kamery (białe plamy): wtedy normalna z geometrii */
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 vd=normalize(vViewPosition),gn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));gn*=dot(gn,vd)<0.?-1.:1.;normal=normalize(mix(normal,gn,smoothstep(.7,.3,dot(normal,gn))));float nv=dot(normal,vd);if(nv<.05)normal=normalize(normal+(.05-nv)*vd);')
  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=mc*mw*uP*mix(.4,1.,vA);')};return m};
-const mats={body:mus(new T.MeshStandardMaterial({map:tex('skin.jpg'),bumpMap:tex('skin.jpg',0),bumpScale:.25,roughness:.56,envMapIntensity:.42,skinning:true})),
+const mats={body:mus(new T.MeshStandardMaterial({map:tex(dir+'skin.jpg'),bumpMap:tex(dir+'skin.jpg',0),bumpScale:.25,roughness:.56,envMapIntensity:.42,skinning:true})),
  shorts:mus(new T.MeshStandardMaterial({color:lin('#22344e'),roughness:.88,envMapIntensity:.4,skinning:true,side:2})),
  shoes:new T.MeshStandardMaterial({map:tex('shoe.jpg'),roughness:.7,skinning:true,side:2}),
- short02:new T.MeshStandardMaterial({map:tex('hair.png'),roughness:.85,alphaTest:.5,side:2,skinning:true,envMapIntensity:.22}),
- brow:new T.MeshStandardMaterial({map:tex('brow.png'),transparent:true,roughness:1,skinning:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),
- eyes:new T.MeshStandardMaterial({map:tex('eye.jpg'),roughness:.12,skinning:true})};
+ short02:new T.MeshStandardMaterial({map:tex(dir+'hair.png'),roughness:.85,alphaTest:.5,side:2,skinning:true,envMapIntensity:.22}),
+ brow:new T.MeshStandardMaterial({map:tex(dir+'brow.png'),transparent:true,roughness:1,skinning:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),
+ eyes:new T.MeshStandardMaterial({map:tex(dir+'eye.jpg'),roughness:.12,skinning:true})};
+mats.hair=mats.short02;mats.top=mus(new T.MeshStandardMaterial({color:lin('#22344e'),roughness:.82,envMapIntensity:.45,skinning:true,side:2}));
 const unit=a=>{const r=new Float32Array(a.length);for(let i=0;i<a.length;i+=4){const t=a[i]+a[i+1]+a[i+2]+a[i+3];for(let j=0;j<4;j++)r[i+j]=a[i+j]/t}return r};
 for(const p of M.parts){if(!mats[p.n])continue;let o=p.o;const n=p.v,g=new T.BufferGeometry,take=(A,c,k,norm)=>{const a=new A(bin,o,n*k);o+=a.byteLength;return new T.BufferAttribute(a,k,norm)};
  const q=new Int16Array(bin,o,n*3);o+=q.byteLength;const P=new Float32Array(n*3);for(let i=0;i<P.length;i++)P[i]=q[i]/200;g.setAttribute('position',new T.BufferAttribute(P,3));
@@ -114,7 +118,7 @@ cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;if(pt.size===1){ta
  if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom=Math.max(.45,Math.min(1.4,zoom*pd/d));pd=d}dirty=1};
 cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(1.4,zoom*Math.exp(e.deltaY*.001)));dirty=1},{passive:false});
 const ro=new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();dirty=1});ro.observe(stage);
-const loop=n=>{requestAnimationFrame(loop);if(document.hidden||first)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(play)t+=dt;const mv=Math.abs(taz-az)+Math.abs(tel-el)>.05;if(!play&&!mv&&!dirty)return;if(dirty)dirty--;
+let raf=0;const loop=n=>{raf=requestAnimationFrame(loop);if(document.hidden||first)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(play)t+=dt;const mv=Math.abs(taz-az)+Math.abs(tel-el)>.05;if(!play&&!mv&&!dirty)return;if(dirty)dirty--;
  const q=opt.still?1:1-Math.exp(-dt*7);az+=(taz-az)*q;el+=(tel-el)*q;
  /* tempo: ruch roboczy szybszy, powrót (faza ekscentryczna) wolniejszy; x.ecc = która część cyklu trwa dłużej */
  const u=play||t?t/x.T:.5,f=u%1,s=x.split||.5,w=f<s?f/s*.5:.5+(f-s)/(1-s)*.5,k=(1-Math.cos(w*2*Math.PI))/2;
@@ -123,4 +127,7 @@ const loop=n=>{requestAnimationFrame(loop);if(document.hidden||first)return;cons
  light(lv);uP.value=.05+.5*Math.pow(lv,2.2);pose(x.pose(k,x.alt?Math.floor(u)%2:0,u));
  const fr=x.f,tn=Math.tan(14*D),d=Math.max(fr[3]/tn,fr[2]*Math.max(.62,Math.abs(sin(az-(x.r90||0))))/(tn*C.aspect))*1.1*zoom;
  C.position.set(d*sin(az)*cos(el),fr[0]+d*sin(el),fr[1]+d*cos(az)*cos(el));C.lookAt(0,fr[0]-fr[3]*.04,fr[1]);cv.style.transform=flip?'scaleX(-1)':'';R.render(S,C)};
-requestAnimationFrame(loop);return api};
+raf=requestAnimationFrame(loop);
+/* sprzątanie przy zmianie postaci */
+api.destroy=()=>{cancelAnimationFrame(raf);first=1;play=false;ro.disconnect();S.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const k in o.material){const t=o.material[k];if(t&&t.isTexture&&t!==S.environment)t.dispose()}o.material.dispose()}});skel.dispose();if(S.environment)S.environment.dispose();if(sun.shadow.map)sun.shadow.map.dispose();R.dispose();R.forceContextLoss();cv.remove()};
+return api};

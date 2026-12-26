@@ -133,7 +133,7 @@ cp -r "$DIST/pwa/." "$B/assets/www/"
 rm -f "$B/assets/www/sw.js" "$B/assets/www/.nojekyll"
 "$BT/aapt2" compile --dir "$A/res" -o "$B/res.zip"
 "$BT/aapt2" link -o "$B/base.apk" -I "$JAR" --manifest "$A/AndroidManifest.xml" --java "$B/gen" -A "$B/assets" \
-  -0 task -0 tflite -0 mp3 -0 ogg -0 opus -0 m4a \
+  -0 task -0 tflite -0 bin -0 mp3 -0 ogg -0 opus -0 m4a \
   --min-sdk-version 26 --target-sdk-version 35 --version-code "$VCODE" --version-name "$VNAME" "$B/res.zip"
 quiet() { "$@" 2> >(grep -v '^Picked up' >&2); }
 find "$A/src" "$B/gen" -name '*.java' > "$B/src.txt"
