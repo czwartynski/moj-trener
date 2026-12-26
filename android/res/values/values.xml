@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mój Trener</string>
+    <color name="tlo">#000000</color>
+    <!-- WebView bierze prefers-color-scheme z jasności motywu, stąd osobny wariant w values-night -->
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/tlo</item>
+        <item name="android:statusBarColor">@color/tlo</item>
+        <item name="android:navigationBarColor">@color/tlo</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#ff5a36</item>
+    </style>
+</resources>

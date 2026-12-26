@@ -1,0 +1,7 @@
+dist/
+android/build/
+*.jks
+*.keystore
+haslo*
+node_modules/
+__pycache__/
