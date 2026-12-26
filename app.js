@@ -1,5 +1,5 @@
 {
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),VERSION='1.3.1';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),VERSION='1.3.2';
 const it=(e,sets,v,rest)=>({e,sets,v,r:EX[e].r||[v,v],rest}),PRE=window.PLANS||[];
 /* ---------- zapis ---------- */
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('trn-'+k));localStorage.setItem('trn-'+k,JSON.stringify(v));memErr=0}catch(e){if(v!==undefined)memErr=1;return null}};let memErr=0;

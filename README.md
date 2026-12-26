@@ -32,7 +32,7 @@ Google potwierdza tylko, kim jesteś. Dane leżą na Twoim serwerze, w katalogu 
 2. Google Auth Platform → „Rozpocznij”: nazwa „Mój Trener”, odbiorcy zewnętrzni.
 3. „Klienci” → „Utwórz klienta” → **Aplikacja internetowa**. W „Autoryzowane źródła JavaScript” wpisz adres strony, np. `https://twojadomena.pl` (bez ukośnika i ścieżki). Skopiuj identyfikator klienta.
 4. „Klienci” → „Utwórz klienta” → **Android**: pakiet `pl.mojtrener.app`, SHA-1 `9E:67:21:D7:DD:9D:EC:CE:C9:1A:FA:D3:D7:E0:7D:0F:67:D6:87:A7`.
-5. Identyfikator klienta internetowego i adres strony wpisuje się w `google.json` (`client`, `server`) i wydaje nową wersję. To nie są hasła. `max` to największa liczba kont na serwerze.
+5. Identyfikator klienta internetowego i adres strony wpisuje się w `google.json` (`client`, `server`) i wydaje nową wersję. To nie są hasła. `max` to największa liczba kont na serwerze (milion oznacza w praktyce brak limitu).
 
 ## Kroki z zegarka Samsung (Android 14 lub nowszy)
 
