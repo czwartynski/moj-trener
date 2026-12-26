@@ -1,6 +1,6 @@
 {
-  "version": "1.3.2",
-  "code": 10,
+  "version": "1.4.0",
+  "code": 11,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Logowanie Google bez limitu kont."
+  "notes": "Prostszy wygląd: postać dopiero w treningu i podglądzie ćwiczenia, ćwiczenia jako kafelki, prosty ekran logowania."
 }
