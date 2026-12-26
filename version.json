@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "code": 11,
+  "version": "1.5.0",
+  "code": 12,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Prostszy wygląd: postać dopiero w treningu i podglądzie ćwiczenia, ćwiczenia jako kafelki, prosty ekran logowania."
+  "notes": "Pojedyncze ćwiczenie jednym dotknięciem, także z kamerą, i dodawanie ćwiczeń do trwającego treningu."
 }
