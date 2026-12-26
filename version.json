@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "code": 4,
+  "version": "1.1.1",
+  "code": 5,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Głosy lektorów, postać kobieca, przypomnienia, kroki z zegarka, synchronizacja Google, umiejętności, oddech, sterowanie głosem i 45 nowych ćwiczeń."
+  "notes": "Anulowanie treningu, męski głos Kuby i Adama także z syntezatora telefonu, zwykłe logowanie Google."
 }

@@ -4,55 +4,45 @@ import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.accounts.AccountManagerCallback;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import org.json.JSONObject;
 
-/** Token do ukrytego folderu tej aplikacji na Dysku Google. Hasło i konto obsługuje system. */
+/** Zwykłe logowanie Google: system pokazuje konta i daje jednorazowe potwierdzenie tożsamości dla naszego serwera. */
 final class Google {
-    private static final String ZAKRES = "oauth2:https://www.googleapis.com/auth/drive.appdata";
     private final MainActivity act;
     private final AccountManager am;
+    private String klient = "", stary = "";
 
     Google(MainActivity a) { act = a; am = AccountManager.get(a); }
 
-    private SharedPreferences pamiec() { return act.getSharedPreferences("google", MainActivity.MODE_PRIVATE); }
-
     // Wątek UI
-    void token(boolean pytaj, String stary) {
-        if (stary != null && !stary.isEmpty()) am.invalidateAuthToken("com.google", stary);
-        String k = pamiec().getString("konto", null);
-        if (k != null) { pobierz(k, pytaj); return; }
-        if (!pytaj) { oddaj(null, "brak"); return; }
+    void zaloguj(String klientWeb, String zuzyty) {
+        if (!klientWeb.matches("[\\w-]+\\.apps\\.googleusercontent\\.com")) { oddaj(null, "Logowanie Google nie jest jeszcze włączone."); return; }
+        klient = klientWeb;
+        stary = zuzyty == null ? "" : zuzyty;
         try {
             act.startActivityForResult(AccountManager.newChooseAccountIntent(null, null, new String[]{"com.google"},
                 null, null, null, null), MainActivity.REQ_KONTO);
-        } catch (RuntimeException e) { oddaj(null, "Ten telefon nie ma konta Google."); }
+        } catch (RuntimeException e) { oddaj(null, "Ten telefon nie obsługuje kont Google."); }
     }
 
     void wybrano(boolean ok, Intent d) {
         String k = ok && d != null ? d.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) : null;
         if (k == null) { oddaj(null, "Nie wybrano konta."); return; }
-        pamiec().edit().putString("konto", k).apply();
-        pobierz(k, true);
-    }
-
-    void zapomnij() { pamiec().edit().clear().apply(); }
-
-    private void pobierz(String konto, boolean pytaj) {
         AccountManagerCallback<Bundle> cb = f -> {
             try {
                 String t = f.getResult().getString(AccountManager.KEY_AUTHTOKEN);
-                oddaj(t, t == null ? "zgoda" : null);
-            } catch (Exception e) { oddaj(null, "Google odmówił logowania. Spróbuj ponownie."); }
+                oddaj(t, t == null ? "Google nie potwierdził logowania." : null);
+            } catch (Exception e) {
+                oddaj(null, "Google odmówił logowania. Sprawdź nazwę pakietu i odcisk SHA-1 w kliencie Android.");
+            }
         };
-        Handler h = new Handler(Looper.getMainLooper());
-        Account a = new Account(konto, "com.google");
         try {
-            if (pytaj) am.getAuthToken(a, ZAKRES, null, act, cb, h);
-            else am.getAuthToken(a, ZAKRES, null, false, cb, h);
+            if (!stary.isEmpty()) am.invalidateAuthToken("com.google", stary);
+            am.getAuthToken(new Account(k, "com.google"), "audience:server:client_id:" + klient, null, act, cb,
+                new Handler(Looper.getMainLooper()));
         } catch (RuntimeException e) { oddaj(null, "Brak dostępu do konta Google."); }
     }
 

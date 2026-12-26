@@ -13,6 +13,7 @@ import org.json.JSONObject;
 
 /** Polski lektor na natywnym TextToSpeech. */
 final class Lektor {
+    private static final String MESKIE = ".*(bmg|jmk|smtm|[-_#]male|marek|adam).*", ZENSKIE = ".*(oda|afb|zfg|smtf|female|zofia|ewa).*";
     private final MainActivity act;
     private final TextToSpeech tts;
     private int state; // 0 startuje, 1 gotowy, -1 niedostępny
@@ -83,7 +84,13 @@ final class Lektor {
         String id = currentId = "w" + (++seq);
         if (state < 0 || text == null || text.trim().isEmpty()) { ended(id); return; }
         List<Voice> vs = polish();
-        if (!vs.isEmpty()) tts.setVoice(vs.get(Math.floorMod(voice, vs.size())));
+        // 1 = Ola, pozostali to mężczyźni. Gdy telefon nie ma męskiego głosu, obniżamy ton.
+        boolean meski = voice != 1;
+        List<Voice> plec = new ArrayList<>();
+        for (Voice v : vs) if (v.getName().toLowerCase(Locale.ROOT).matches(meski ? MESKIE : ZENSKIE)) plec.add(v);
+        if (!plec.isEmpty()) tts.setVoice(plec.get(Math.floorMod(voice / 2, plec.size())));
+        else if (!vs.isEmpty()) tts.setVoice(vs.get(0));
+        if (meski && plec.isEmpty()) pitch *= .6f;
         tts.setSpeechRate(clamp(rate));
         tts.setPitch(clamp(pitch));
         String t = text.length() > 3900 ? text.substring(0, 3900) : text;

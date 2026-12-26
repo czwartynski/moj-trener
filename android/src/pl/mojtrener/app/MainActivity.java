@@ -383,11 +383,9 @@ public class MainActivity extends Activity {
             if (ownPage && Build.VERSION.SDK_INT >= 34) runOnUiThread(() -> Kroki.czytaj(MainActivity.this, days));
         }
 
-        @JavascriptInterface public void googleToken(boolean ask, String stale) {
-            if (ownPage) runOnUiThread(() -> google.token(ask, stale));
+        @JavascriptInterface public void googleLogin(String client, String stale) {
+            if (ownPage && client != null) runOnUiThread(() -> google.zaloguj(client, stale));
         }
-
-        @JavascriptInterface public void googleForget() { if (ownPage) google.zapomnij(); }
 
         @JavascriptInterface public void installUpdate(String url) {
             if (ownPage) runOnUiThread(() -> updater.start(url));

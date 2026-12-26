@@ -100,7 +100,7 @@ html = re.sub(r'(<(?:script|link)\b[^>]*?\b(?:src|href)=)(["\'])([^"\'?#]+\.(?:j
 write(os.path.join(pwa, 'index.html'), html)
 
 # 3. precache w sw.js (źródło i dist mają identyczny blok)
-pre = {f: sha(f) for f in files if f != 'sw.js'}
+pre = {f: sha(f) for f in files if f != 'sw.js' and not f.endswith('.php')}
 rev = hashlib.sha256(json.dumps(pre, sort_keys=True).encode()).hexdigest()[:8]
 block = ("/*RELEASE-START*/\nconst VERSION = %s, REV = '%s';\nconst PRECACHE = %s;\n/*RELEASE-END*/"
          % (json.dumps(ver['version']), rev, json.dumps(pre, ensure_ascii=False, indent=1)))
@@ -130,7 +130,7 @@ read -r VNAME VCODE < <(python3 -c 'import json,sys;v=json.load(open(sys.argv[1]
 A="$ROOT/android" B="$ROOT/android/build"
 rm -rf "$B"; mkdir -p "$B/assets/www" "$B/gen" "$B/classes" "$B/dex"
 cp -r "$DIST/pwa/." "$B/assets/www/"
-rm -f "$B/assets/www/sw.js" "$B/assets/www/.nojekyll"
+rm -f "$B/assets/www/sw.js" "$B/assets/www/sync.php" "$B/assets/www/.nojekyll"
 "$BT/aapt2" compile --dir "$A/res" -o "$B/res.zip"
 "$BT/aapt2" link -o "$B/base.apk" -I "$JAR" --manifest "$A/AndroidManifest.xml" --java "$B/gen" -A "$B/assets" \
   -0 task -0 tflite -0 bin -0 mp3 -0 ogg -0 opus -0 m4a \
