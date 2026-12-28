@@ -355,6 +355,16 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Otwiera ekran Health Connect w systemie. */
+        @JavascriptInterface public void openHealth() {
+            if (!ownPage) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"));
+                } catch (RuntimeException e) { js("window.onHealthMissing&&window.onHealthMissing()"); }
+            });
+        }
+
         /** Chowa paski systemowe na czas pracy kamery. */
         @JavascriptInterface public void fullscreen(boolean on) {
             if (!ownPage) return;
