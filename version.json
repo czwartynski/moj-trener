@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "code": 12,
+  "version": "1.5.1",
+  "code": 13,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Pojedyncze ćwiczenie jednym dotknięciem, także z kamerą, i dodawanie ćwiczeń do trwającego treningu."
+  "notes": "Kroki z zegarka: odczyt osobno z każdego źródła i podpowiedź, gdy brakuje danych z Samsung Health."
 }
