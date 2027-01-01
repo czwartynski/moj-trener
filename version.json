@@ -1,6 +1,6 @@
 {
-  "version": "1.6.0",
-  "code": 16,
+  "version": "1.7.0",
+  "code": 17,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Nowości: tętno i sen z zegarka, trening dopasowany do dnia, widżet, podsumowanie tygodnia, więcej odznak, własne plany z linkiem, test formy i szybki trening."
+  "notes": "Nowy ekran Start z tygodniem i dzisiejszym treningiem. Ćwiczenia, treningi, plany, nauka i relaks są teraz w zakładkach."
 }
