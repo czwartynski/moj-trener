@@ -1,5 +1,6 @@
 package pl.mojtrener.app;
 
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.health.connect.AggregateRecordsGroupedByPeriodResponse;
 import android.health.connect.AggregateRecordsRequest;
@@ -22,12 +23,38 @@ import org.json.JSONObject;
 /** Kroki z Health Connect (tu zapisuje je też Samsung Health). Wbudowane w system od Androida 14. */
 final class Kroki {
     static final String ZGODA = "android.permission.health.READ_STEPS";
+    static final String ZGODA_TLO = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND";
     private static final String SAMSUNG = "com.sec.android.app.shealth";
     private Kroki() { }
 
-    static String stan(MainActivity a) {
+    static String stan(Context a) {
         if (Build.VERSION.SDK_INT < 34 || a.getSystemService(HealthConnectManager.class) == null) return "brak";
         return a.checkSelfPermission(ZGODA) == PackageManager.PERMISSION_GRANTED ? "ok" : "pytaj";
+    }
+
+    /** Osobna zgoda na odczyt przy zamkniętej aplikacji, potrzebna widżetowi; starsze systemy jej nie mają. */
+    static String stanTla(Context a) {
+        if (!"ok".equals(stan(a)) || Build.VERSION.SDK_INT < 35) return "brak";
+        return a.checkSelfPermission(ZGODA_TLO) == PackageManager.PERMISSION_GRANTED ? "ok" : "pytaj";
+    }
+
+    /** Dzisiejsze kroki według tej samej zasady co na stronie: Samsung Health, a bez niego największe pojedyncze źródło. */
+    static void dzis(Context a, Consumer<Long> wynik) {
+        String d = LocalDate.now().toString();
+        pytaj(a, 1, SAMSUNG, null, s -> {
+            long n = s == null ? 0 : s.optLong(d);
+            if (n > 0) { wynik.accept(n); return; }
+            Set<String> zrodla = new LinkedHashSet<>();
+            pytaj(a, 1, null, zrodla, suma -> {
+                if (suma == null || zrodla.isEmpty()) { wynik.accept(0L); return; }
+                long[] naj = {0};
+                int[] czeka = {zrodla.size()};
+                for (String p : zrodla.toArray(new String[0])) pytaj(a, 1, p, null, o -> {
+                    if (o != null) naj[0] = Math.max(naj[0], o.optLong(d));
+                    if (--czeka[0] == 0) wynik.accept(naj[0]);
+                });
+            });
+        });
     }
 
     /** Suma z Health Connect oraz osobno każde źródło, bo suma zależy od kolejności źródeł ustawionej w telefonie. */
@@ -47,7 +74,7 @@ final class Kroki {
     }
 
     /** Wyniki wracają w wątku UI. null oznacza błąd odczytu. */
-    private static void pytaj(MainActivity a, int dni, String pakiet, Set<String> zrodla, Consumer<JSONObject> wynik) {
+    private static void pytaj(Context a, int dni, String pakiet, Set<String> zrodla, Consumer<JSONObject> wynik) {
         LocalDate dzis = LocalDate.now();
         AggregateRecordsRequest.Builder<Long> b = new AggregateRecordsRequest.Builder<Long>(new LocalTimeRangeFilter.Builder()
             .setStartTime(dzis.minusDays(Math.max(1, Math.min(30, dni)) - 1).atStartOfDay())

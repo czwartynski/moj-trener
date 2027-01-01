@@ -39,7 +39,7 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final String HOST = "moj-trener.local", HOME = "https://" + HOST + "/";
-    private static final int REQ_CAMERA = 1, REQ_FILE = 2, REQ_POWIADOM = 3, REQ_KROKI = 4, REQ_MIKROFON = 6;
+    private static final int REQ_CAMERA = 1, REQ_FILE = 2, REQ_POWIADOM = 3, REQ_KROKI = 4, REQ_MIKROFON = 6, REQ_ZDROWIE = 7, REQ_TLO = 8;
     static final int REQ_KONTO = 5;
     static MainActivity current;
 
@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     private Sluch sluch;
     private boolean nasluch; // strona chce komend głosowych
     private WebView web;
+    private volatile String zadanie = ""; // start z widżetu albo plan z linku, strona odbiera je raz
     private PermissionRequest cameraRequest;
     private ValueCallback<Uri[]> fileCallback;
     private volatile boolean ownPage; // czy w głównej ramce jest nasza strona; most działa tylko wtedy
@@ -93,7 +94,26 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new Chrome());
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         ownPage = true; // skrypty strony mogą zawołać most, zanim dotrze onPageStarted
+        if (b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) zadanie = zadanie(getIntent());
         web.loadUrl(HOME);
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String z = zadanie(i);
+        if (z.isEmpty()) return;
+        zadanie = z;
+        js("window.onTask&&window.onTask()");
+    }
+
+    /** Link może przyjść z dowolnej strony, więc przechodzi tylko kod planu; strona pokazuje go i pyta przed dodaniem. */
+    private static String zadanie(Intent i) {
+        if (i == null) return "";
+        if (Widzet.START.equals(i.getAction())) return "start";
+        Uri u = i.getData();
+        if (!Intent.ACTION_VIEW.equals(i.getAction()) || u == null || !"mojtrener".equals(u.getScheme()) || !u.isHierarchical()) return "";
+        String d = u.getQueryParameter("d");
+        return d != null && d.matches("[\\w-]{8,30000}") ? "plan:" + d : "";
     }
 
     private void applyInsets(View root) {
@@ -150,6 +170,8 @@ public class MainActivity extends Activity {
         boolean ok = g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED;
         if (code == REQ_POWIADOM) js("window.onNotifyPerm&&window.onNotifyPerm(" + ok + ")");
         if (code == REQ_MIKROFON) { if (ok) sluch.start(); else js("window.onVoiceErr&&window.onVoiceErr('Brak zgody na mikrofon.')"); }
+        if (code == REQ_ZDROWIE) js("window.onHealthPerm&&window.onHealthPerm()");
+        if (code == REQ_TLO) { js("window.onStepsBg&&window.onStepsBg(" + ok + ")"); if (ok) sendBroadcast(new Intent(this, Widzet.class).setAction(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS, getSystemService(android.appwidget.AppWidgetManager.class).getAppWidgetIds(new android.content.ComponentName(this, Widzet.class)))); }
         if (code == REQ_KROKI) js("window.onStepsPerm&&window.onStepsPerm(" + ok + ")");
         if (code != REQ_CAMERA || cameraRequest == null) return;
         PermissionRequest r = cameraRequest;
@@ -406,6 +428,48 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void readSteps(int days) {
             if (ownPage && Build.VERSION.SDK_INT >= 34) runOnUiThread(() -> Kroki.czytaj(MainActivity.this, days));
+        }
+
+        @JavascriptInterface public String healthState() { return ownPage ? Zdrowie.stan(MainActivity.this) : ""; }
+
+        @JavascriptInterface public void askHealth() {
+            if (ownPage && Build.VERSION.SDK_INT >= 34)
+                runOnUiThread(() -> requestPermissions(new String[]{Zdrowie.TETNO, Zdrowie.SEN}, REQ_ZDROWIE));
+        }
+
+        @JavascriptInterface public void readSleep(int days) {
+            if (ownPage && Build.VERSION.SDK_INT >= 34) runOnUiThread(() -> Zdrowie.sen(MainActivity.this, days));
+        }
+
+        /** Czasy jako napisy, bo liczby z JavaScriptu nie mieszczą się w int, a long bywa zaokrąglany. */
+        @JavascriptInterface public void readHeart(String id, String from, String to) {
+            if (!ownPage || Build.VERSION.SDK_INT < 34) return;
+            try {
+                long od = Long.parseLong(from), doo = Long.parseLong(to);
+                runOnUiThread(() -> Zdrowie.tetno(MainActivity.this, id, od, doo));
+            } catch (NumberFormatException ignored) { }
+        }
+
+        @JavascriptInterface public void setWidget(String json) { if (ownPage) Widzet.zapisz(getApplicationContext(), json); }
+
+        @JavascriptInterface public boolean addWidget() { return ownPage && Widzet.dodaj(MainActivity.this); }
+
+        @JavascriptInterface public String stepsBg() { return ownPage ? Kroki.stanTla(MainActivity.this) : "brak"; }
+
+        @JavascriptInterface public void askStepsBg() {
+            if (ownPage) runOnUiThread(() -> requestPermissions(new String[]{Kroki.ZGODA_TLO}, REQ_TLO));
+        }
+
+        @JavascriptInterface public String task() {
+            if (!ownPage) return "";
+            String z = zadanie;
+            zadanie = "";
+            return z;
+        }
+
+        @JavascriptInterface public void share(String title, String t) {
+            if (ownPage) runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                .setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, t), title)));
         }
 
         @JavascriptInterface public void googleLogin(String client, String stale) {

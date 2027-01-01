@@ -1,6 +1,6 @@
 {
-  "version": "1.5.3",
-  "code": 15,
+  "version": "1.6.0",
+  "code": 16,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Kroki z zegarka nie są już dodawane do kroków z telefonu."
+  "notes": "Nowości: tętno i sen z zegarka, trening dopasowany do dnia, widżet, podsumowanie tygodnia, więcej odznak, własne plany z linkiem, test formy i szybki trening."
 }

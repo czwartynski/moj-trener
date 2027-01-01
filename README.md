@@ -34,6 +34,14 @@ Google potwierdza tylko, kim jesteś. Dane leżą na Twoim serwerze, w katalogu 
 4. „Klienci” → „Utwórz klienta” → **Android**: pakiet `pl.mojtrener.app`, SHA-1 `9E:67:21:D7:DD:9D:EC:CE:C9:1A:FA:D3:D7:E0:7D:0F:67:D6:87:A7`.
 5. Identyfikator klienta internetowego i adres strony wpisuje się w `google.json` (`client`, `server`) i wydaje nową wersję. To nie są hasła. `max` to największa liczba kont na serwerze (milion oznacza w praktyce brak limitu).
 
+## Tętno, sen i widżet (Android)
+
+Tętno i sen czytane są z Health Connect za osobną zgodą i zostają na telefonie (`trn-zd`): nie trafiają do synchronizacji, kopii ani logów. Obliczenia są w `logika.js`. Widżet rysuje `Widzet.java` z danych, które strona zapisuje przez `setWidget`; kroki w tle wymagają Androida 15 i osobnej zgody.
+
+## Udostępnianie planów
+
+Link ma postać `<adres aplikacji>/#plan=<kod>`. Cały plan jest po znaku `#`, więc nie trafia na serwer. Na Androidzie ten sam kod otwiera `mojtrener://plan?d=<kod>`. Przed dodaniem plan jest sprawdzany i pokazywany do zatwierdzenia.
+
 ## Kroki z zegarka Samsung (Android 14 lub nowszy)
 
 Samsung Health → Ustawienia → Health Connect → zezwól na zapis kroków. Potem w aplikacji: Ustawienia → „Połącz z Health Connect”.
