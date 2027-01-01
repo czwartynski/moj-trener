@@ -1,6 +1,6 @@
 {
-  "version": "1.7.0",
-  "code": 17,
+  "version": "1.7.1",
+  "code": 18,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Nowy ekran Start z tygodniem i dzisiejszym treningiem. Ćwiczenia, treningi, plany, nauka i relaks są teraz w zakładkach."
+  "notes": "Na górze Startu są dzisiejsze dane: kroki, kalorie i czas treningu, a z zegarka także sen i tętno."
 }
