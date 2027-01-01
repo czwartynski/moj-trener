@@ -1,6 +1,6 @@
 {
-  "version": "1.5.2",
-  "code": 14,
+  "version": "1.5.3",
+  "code": 15,
   "apk": "https://github.com/czwartynski/moj-trener/raw/main/moj-trener.apk",
-  "notes": "Przycisk otwierający Health Connect w ustawieniach kroków."
+  "notes": "Kroki z zegarka nie są już dodawane do kroków z telefonu."
 }
